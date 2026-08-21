@@ -1,16 +1,25 @@
 /* ============================================
    KAIZEEN — script.js
-   Cursor personalizado, navegación, portafolio dinámico
+   Cursor, navegación, Sobre Mí, portafolio por categorías, detalle de proyecto
 ============================================ */
 
-document.getElementById('year').textContent = new Date().getFullYear();
+const yearEl = document.getElementById('year');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+/* ---------- helpers ---------- */
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str == null ? '' : str;
+  return d.innerHTML;
+}
+function uid(prefix){ return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7); }
 
 /* ---------- Custom cursor ---------- */
 (function cursor(){
   const ring = document.getElementById('cursorRing');
   if (!ring || window.matchMedia('(max-width: 860px)').matches) return;
 
-  let x = window.innerWidth/2, y = window.innerHeight/2;
+  let x = window.innerWidth / 2, y = window.innerHeight / 2;
   let rx = x, ry = y;
 
   window.addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; });
@@ -23,10 +32,22 @@ document.getElementById('year').textContent = new Date().getFullYear();
   }
   loop();
 
-  document.querySelectorAll('[data-focus]').forEach(el => {
+  function bind(el){
     el.addEventListener('mouseenter', () => ring.classList.add('active'));
     el.addEventListener('mouseleave', () => ring.classList.remove('active'));
+  }
+  document.querySelectorAll('[data-focus]').forEach(bind);
+
+  // Re-bind whenever new [data-focus] elements are added dynamically
+  const mo = new MutationObserver(() => {
+    document.querySelectorAll('[data-focus]').forEach(el => {
+      if (!el.dataset.cursorBound){
+        el.dataset.cursorBound = '1';
+        bind(el);
+      }
+    });
   });
+  mo.observe(document.body, { childList: true, subtree: true });
 
   document.addEventListener('mouseleave', () => ring.style.opacity = 0);
   document.addEventListener('mouseenter', () => ring.style.opacity = 1);
@@ -36,7 +57,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 (function mobileMenu(){
   const btn = document.getElementById('menuBtn');
   const menu = document.getElementById('mobileMenu');
-  if (!btn) return;
+  if (!btn || !menu) return;
   btn.addEventListener('click', () => {
     menu.classList.toggle('open');
     btn.classList.toggle('open');
@@ -44,14 +65,14 @@ document.getElementById('year').textContent = new Date().getFullYear();
   menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
 })();
 
-/* ---------- Active dot on scroll ---------- */
+/* ---------- Active dot on scroll (home page only) ---------- */
 (function activeDots(){
   const sections = document.querySelectorAll('main section[id]');
   const dots = document.querySelectorAll('.rail-dots .dot');
-  if (!sections.length) return;
+  if (!sections.length || document.body.dataset.page !== 'home') return;
 
   const map = {};
-  dots.forEach(d => { map[d.getAttribute('href').slice(1)] = d; });
+  dots.forEach(d => { map[d.getAttribute('href').replace('#', '')] = d; });
 
   const obs = new IntersectionObserver(entries => {
     entries.forEach(entry => {
@@ -68,9 +89,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 /* ---------- Reveal on scroll ---------- */
 (function revealOnScroll(){
-  const targets = document.querySelectorAll(
-    '.manifiesto-card, .proceso-step, .card, .contacto-title'
-  );
+  const targets = document.querySelectorAll('.manifiesto-card, .card, .cat-card, .contacto-title');
   targets.forEach(t => t.classList.add('reveal'));
 
   const obs = new IntersectionObserver(entries => {
@@ -80,199 +99,429 @@ document.getElementById('year').textContent = new Date().getFullYear();
         obs.unobserve(e.target);
       }
     });
-  }, { threshold: 0.15 });
+  }, { threshold: 0.12 });
 
   targets.forEach(t => obs.observe(t));
 })();
 
-/* ============================================
-   PORTAFOLIO — datos, render, filtros, modal
-============================================ */
-
-const STORAGE_KEY = 'kaizeen_projects_v1';
-
-// Proyectos base — edita este arreglo directamente para publicar
-// proyectos fijos en el sitio (no dependen del navegador del visitante).
-const BASE_PROJECTS = [
-  {
-    id: 'kaizeen-branding',
-    title: 'Kaizeen',
-    category: 'Branding',
-    description: 'Sistema de identidad de marca personal: paleta cromática, tipografía, simbología y manual de marca completo.',
-    image: '',
-    link: ''
-  },
-  {
-    id: 'deluxe',
-    title: 'Deluxe',
-    category: 'Identidad Visual',
-    description: 'Sistema gráfico y dirección de arte para estudio creativo de producción musical.',
-    image: '',
-    link: ''
-  },
-  {
-    id: 'teffy',
-    title: 'Teffy — Once Senpai',
-    category: 'Dirección de Arte',
-    description: 'Concepto estético y dirección de arte para pieza audiovisual, explorando emoción y narrativa visual.',
-    image: '',
-    link: ''
-  }
-];
-
-function loadUserProjects(){
-  try{
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-  }catch(e){ return []; }
-}
-function saveUserProjects(list){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-}
-
-let userProjects = loadUserProjects();
-let activeFilter = 'all';
-
-function allProjects(){
-  return [...BASE_PROJECTS, ...userProjects];
-}
-
-function buildFilters(){
-  const filters = document.getElementById('filters');
-  const cats = ['all', ...new Set(allProjects().map(p => p.category))];
-  filters.innerHTML = cats.map(c => `
-    <button class="filter-btn ${c === activeFilter ? 'active' : ''}" data-filter="${escapeHtml(c)}" data-focus>
-      ${c === 'all' ? 'Todos' : escapeHtml(c)}
-    </button>`).join('');
-
-  filters.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeFilter = btn.dataset.filter;
-      buildFilters();
-      renderGrid();
-      attachCursorToNew();
-    });
-  });
-}
-
-function escapeHtml(str){
-  const d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
-}
-
-function renderGrid(){
-  const grid = document.getElementById('projectGrid');
-  const empty = document.getElementById('emptyState');
-  const list = allProjects().filter(p => activeFilter === 'all' || p.category === activeFilter);
-
-  empty.hidden = list.length !== 0;
-  grid.innerHTML = list.map(p => `
-    <article class="card reveal in" data-id="${p.id}" data-focus tabindex="0">
-      ${p.image
-        ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" loading="lazy">`
-        : `<div class="card-fallback">${escapeHtml(p.title)}</div>`}
-      <div class="card-info">
-        <span class="card-cat">${escapeHtml(p.category)}</span>
-        <h3 class="card-title">${escapeHtml(p.title)}</h3>
-      </div>
-      ${p.userAdded ? `<button class="card-del" data-del="${p.id}" aria-label="Eliminar proyecto" data-focus>✕</button>` : ''}
-    </article>
-  `).join('');
-
-  grid.querySelectorAll('.card').forEach(card => {
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('[data-del]')) return;
-      openProjectModal(card.dataset.id);
-    });
-    card.addEventListener('keypress', (e) => { if (e.key === 'Enter') openProjectModal(card.dataset.id); });
-  });
-
-  grid.querySelectorAll('[data-del]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const id = btn.dataset.del;
-      userProjects = userProjects.filter(p => p.id !== id);
-      saveUserProjects(userProjects);
-      buildFilters();
-      renderGrid();
-      attachCursorToNew();
-    });
-  });
-}
-
-function openProjectModal(id){
-  const p = allProjects().find(p => p.id === id);
-  if (!p) return;
-  document.getElementById('modalCat').textContent = p.category;
-  document.getElementById('modalTitle').textContent = p.title;
-  document.getElementById('modalDesc').textContent = p.description || 'Sin descripción todavía.';
-  const media = document.getElementById('modalMedia');
-  media.innerHTML = p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}">` : '';
-  const link = document.getElementById('modalLink');
-  if (p.link){ link.href = p.link; link.hidden = false; } else { link.hidden = true; }
-  openModal('projectModal');
-}
-
-function attachCursorToNew(){
-  if (window.matchMedia('(max-width: 860px)').matches) return;
-  const ring = document.getElementById('cursorRing');
-  document.querySelectorAll('[data-focus]').forEach(el => {
-    el.removeEventListener('mouseenter', () => {});
-    el.addEventListener('mouseenter', () => ring.classList.add('active'));
-    el.addEventListener('mouseleave', () => ring.classList.remove('active'));
-  });
-}
-
-/* ---------- Modal open/close (shared) ---------- */
+/* ---------- Shared modal open/close ---------- */
 function openModal(id){
-  document.getElementById(id).classList.add('open');
-  document.getElementById(id).setAttribute('aria-hidden', 'false');
+  const m = document.getElementById(id);
+  if (!m) return;
+  m.classList.add('open');
+  m.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
 }
 function closeModal(id){
-  document.getElementById(id).classList.remove('open');
-  document.getElementById(id).setAttribute('aria-hidden', 'true');
+  const m = document.getElementById(id);
+  if (!m) return;
+  m.classList.remove('open');
+  m.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
 }
 document.querySelectorAll('[data-close]').forEach(el => {
   el.addEventListener('click', () => {
-    closeModal('projectModal');
-    closeModal('addModal');
+    document.querySelectorAll('.modal.open').forEach(m => closeModal(m.id));
   });
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape'){ closeModal('projectModal'); closeModal('addModal'); }
+  if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(m => closeModal(m.id));
 });
 
-/* ---------- Add project form ---------- */
-document.getElementById('openAddProject').addEventListener('click', () => openModal('addModal'));
 
-document.getElementById('projectForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const title = document.getElementById('fTitle').value.trim();
-  const category = document.getElementById('fCategory').value.trim();
-  const description = document.getElementById('fDesc').value.trim();
-  const image = document.getElementById('fImage').value.trim();
-  const link = document.getElementById('fLink').value.trim();
+/* ============================================
+   SOBRE MÍ — home page
+============================================ */
+(function aboutMe(){
+  const display = document.getElementById('aboutDisplay');
+  if (!display) return; // not on home page
 
-  if (!title || !category) return;
-
-  const project = {
-    id: 'user-' + Date.now(),
-    title, category, description, image, link,
-    userAdded: true
+  const ABOUT_KEY = 'kaizeen_about_v1';
+  const defaultAbout = {
+    name: 'Isabella Vásquez Castro',
+    role: 'Diseñadora · Fotógrafa · Cineasta · Directora de Arte',
+    location: 'Bogotá, Colombia',
+    bio: '',
+    photos: [
+      'images/DSC_0006.JPG',
+      'images/DSC_0010.JPG',
+      'images/DSC_0020.JPG',
+      'images/DSC_0042.JPG',
+      'images/DSC_0043.JPG',
+      'images/DSC_0059.JPG',
+      'images/DSC_0066.JPG'
+    ]
   };
 
-  userProjects.push(project);
-  saveUserProjects(userProjects);
-  e.target.reset();
-  closeModal('addModal');
-  buildFilters();
-  renderGrid();
-  attachCursorToNew();
-});
+  function loadAbout(){
+    try{
+      const raw = JSON.parse(localStorage.getItem(ABOUT_KEY));
+      if (raw){
+        const merged = { ...defaultAbout, ...raw };
+        // Si lo guardado no tiene fotos, usar las fotos por defecto en vez de dejarlo vacío
+        if (!raw.photos || raw.photos.length === 0){
+          merged.photos = defaultAbout.photos;
+        }
+        return merged;
+      }
+    }catch(e){}
+    return { ...defaultAbout };
+  }
+  function saveAbout(data){ localStorage.setItem(ABOUT_KEY, JSON.stringify(data)); }
 
-/* ---------- init ---------- */
-buildFilters();
-renderGrid();
-attachCursorToNew();
+  let about = loadAbout();
+  let slideIndex = 0;
+  let slideTimer = null;
+
+  function renderDisplay(){
+    display.innerHTML = `
+      <h3>${escapeHtml(about.name)}</h3>
+      <span class="role">${escapeHtml(about.role)}</span>
+      <span class="location">${escapeHtml(about.location)}</span>
+      <p class="bio ${about.bio ? '' : 'placeholder'}">${about.bio ? escapeHtml(about.bio) : 'Aún no has escrito tu biografía. Haz clic en "Editar información" para agregarla.'}</p>
+    `;
+  }
+
+  function renderSlides(){
+    const track = document.getElementById('aboutSlides');
+    const dots = document.getElementById('aboutDots');
+    const empty = document.getElementById('aboutSlidesEmpty');
+    const delBtn = document.getElementById('delPhotoBtn');
+
+    if (!about.photos.length){
+      track.innerHTML = '';
+      dots.innerHTML = '';
+      empty.hidden = false;
+      delBtn.hidden = true;
+      return;
+    }
+    empty.hidden = true;
+    if (slideIndex >= about.photos.length) slideIndex = 0;
+
+    track.innerHTML = about.photos.map((url, i) =>
+      `<img src="${escapeHtml(url)}" alt="Foto de ${escapeHtml(about.name)}" class="${i === slideIndex ? 'is-active' : ''}">`
+    ).join('');
+
+    dots.innerHTML = about.photos.map((_, i) =>
+      `<button data-goto="${i}" class="${i === slideIndex ? 'is-active' : ''}" aria-label="Foto ${i + 1}" data-focus></button>`
+    ).join('');
+
+    dots.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        slideIndex = parseInt(btn.dataset.goto, 10);
+        renderSlides();
+        restartTimer();
+      });
+    });
+
+    delBtn.hidden = false;
+  }
+
+  function nextSlide(){
+    if (!about.photos.length) return;
+    slideIndex = (slideIndex + 1) % about.photos.length;
+    renderSlides();
+  }
+
+  function restartTimer(){
+    clearInterval(slideTimer);
+    if (about.photos.length > 1){
+      slideTimer = setInterval(nextSlide, 4200);
+    }
+  }
+
+  // Add photo
+  document.getElementById('addPhotoBtn').addEventListener('click', () => openModal('photoModal'));
+  document.getElementById('photoForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const url = document.getElementById('pUrl').value.trim();
+    if (!url) return;
+    about.photos.push(url);
+    saveAbout(about);
+    slideIndex = about.photos.length - 1;
+    renderSlides();
+    restartTimer();
+    e.target.reset();
+    closeModal('photoModal');
+  });
+
+  // Remove current photo
+  document.getElementById('delPhotoBtn').addEventListener('click', () => {
+    if (!about.photos.length) return;
+    about.photos.splice(slideIndex, 1);
+    saveAbout(about);
+    renderSlides();
+    restartTimer();
+  });
+
+  // Edit info
+  const editBtn = document.getElementById('editAboutBtn');
+  const form = document.getElementById('aboutForm');
+  editBtn.addEventListener('click', () => {
+    document.getElementById('aName').value = about.name;
+    document.getElementById('aRole').value = about.role;
+    document.getElementById('aLocation').value = about.location;
+    document.getElementById('aBio').value = about.bio;
+    display.hidden = true;
+    editBtn.hidden = true;
+    form.hidden = false;
+  });
+  document.getElementById('cancelAbout').addEventListener('click', () => {
+    form.hidden = true;
+    display.hidden = false;
+    editBtn.hidden = false;
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    about.name = document.getElementById('aName').value.trim() || defaultAbout.name;
+    about.role = document.getElementById('aRole').value.trim();
+    about.location = document.getElementById('aLocation').value.trim();
+    about.bio = document.getElementById('aBio').value.trim();
+    saveAbout(about);
+    renderDisplay();
+    form.hidden = true;
+    display.hidden = false;
+    editBtn.hidden = false;
+  });
+
+  renderDisplay();
+  renderSlides();
+  restartTimer();
+})();
+
+
+/* ============================================
+   DATA LAYER — proyectos por categoría (compartido)
+============================================ */
+const PROJECTS_KEY = 'kaizeen_projects_v3';
+const CATEGORY_LABELS = { fotografia: 'Fotografía', publicidad: 'Publicidad', ilustraciones: 'Ilustraciones' };
+
+function loadProjects(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(PROJECTS_KEY));
+    if (raw) return { fotografia: [], publicidad: [], ilustraciones: [], ...raw };
+  }catch(e){}
+  return { fotografia: [], publicidad: [], ilustraciones: [] };
+}
+function saveProjects(data){ localStorage.setItem(PROJECTS_KEY, JSON.stringify(data)); }
+
+
+/* ============================================
+   HOME — contadores de proyectos por categoría
+============================================ */
+(function categoryCounts(){
+  const counters = document.querySelectorAll('[data-cat-count]');
+  if (!counters.length) return;
+  const data = loadProjects();
+  counters.forEach(el => {
+    const cat = el.dataset.catCount;
+    const n = (data[cat] || []).length;
+    el.textContent = n === 0 ? 'Sin proyectos aún' : (n === 1 ? '1 proyecto' : `${n} proyectos`);
+  });
+})();
+
+
+/* ============================================
+   CATEGORY PAGE — portafolio-*.html
+============================================ */
+(function categoryPage(){
+  if (document.body.dataset.page !== 'category') return;
+
+  const category = document.body.dataset.category;
+  const grid = document.getElementById('projectGrid');
+  const empty = document.getElementById('emptyState');
+  const countEl = document.getElementById('projectCount');
+
+  let data = loadProjects();
+
+  function render(){
+    const list = data[category] || [];
+    countEl.textContent = list.length === 0 ? 'Sin proyectos aún' : (list.length === 1 ? '1 proyecto' : `${list.length} proyectos`);
+    empty.hidden = list.length !== 0;
+
+    grid.innerHTML = list.map(p => `
+      <article class="card reveal in" data-id="${p.id}" data-focus tabindex="0">
+        ${p.cover
+          ? `<img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.title)}" loading="lazy">`
+          : `<div class="card-fallback">${escapeHtml(p.title)}</div>`}
+        <div class="card-info">
+          <span class="card-cat">${escapeHtml(CATEGORY_LABELS[category] || category)}</span>
+          <h3 class="card-title">${escapeHtml(p.title)}</h3>
+        </div>
+        <button class="card-del" data-del="${p.id}" aria-label="Eliminar proyecto" data-focus>✕</button>
+      </article>
+    `).join('');
+
+    grid.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', e => {
+        if (e.target.closest('[data-del]')) return;
+        window.location.href = `proyecto.html?cat=${encodeURIComponent(category)}&id=${encodeURIComponent(card.dataset.id)}`;
+      });
+      card.addEventListener('keypress', e => {
+        if (e.key === 'Enter') window.location.href = `proyecto.html?cat=${encodeURIComponent(category)}&id=${encodeURIComponent(card.dataset.id)}`;
+      });
+    });
+
+    grid.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (!confirm('¿Eliminar este proyecto? Esta acción no se puede deshacer.')) return;
+        data[category] = data[category].filter(p => p.id !== btn.dataset.del);
+        saveProjects(data);
+        render();
+      });
+    });
+  }
+
+  document.getElementById('openAddProject').addEventListener('click', () => openModal('addModal'));
+
+  document.getElementById('projectForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = document.getElementById('fTitle').value.trim();
+    const description = document.getElementById('fDesc').value.trim();
+    const cover = document.getElementById('fImage').value.trim();
+    if (!title) return;
+
+    const project = { id: uid('proj'), title, description, cover, media: [] };
+    data[category] = data[category] || [];
+    data[category].push(project);
+    saveProjects(data);
+    e.target.reset();
+    closeModal('addModal');
+    render();
+  });
+
+  render();
+})();
+
+
+/* ============================================
+   PROJECT DETAIL PAGE — proyecto.html
+============================================ */
+(function projectPage(){
+  if (document.body.dataset.page !== 'project') return;
+
+  const params = new URLSearchParams(window.location.search);
+  const category = params.get('cat');
+  const id = params.get('id');
+
+  const missingEl = document.getElementById('projectMissing');
+  const contentEl = document.getElementById('projectContent');
+
+  let data = loadProjects();
+  const list = data[category] || [];
+  const project = list.find(p => p.id === id);
+
+  if (!category || !id || !project){
+    missingEl.hidden = false;
+    contentEl.hidden = true;
+    return;
+  }
+
+  missingEl.hidden = true;
+  contentEl.hidden = false;
+
+  document.title = `${project.title} — Kaizeen`;
+  document.getElementById('backLink').textContent = `← Volver a ${CATEGORY_LABELS[category] || category}`;
+  document.getElementById('backLink').href = `portafolio-${category}.html`;
+  document.getElementById('pCategory').textContent = CATEGORY_LABELS[category] || category;
+
+  let editing = false;
+
+  function renderHeader(){
+    document.getElementById('pTitle').textContent = project.title;
+    document.getElementById('pDesc').textContent = project.description || 'Sin descripción todavía.';
+  }
+
+  function mediaEmbed(item){
+    const url = escapeHtml(item.url);
+    if (item.type === 'video'){
+      const yt = item.url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{6,})/);
+      const vimeo = item.url.match(/vimeo\.com\/(\d+)/);
+      if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen loading="lazy"></iframe>`;
+      if (vimeo) return `<iframe src="https://player.vimeo.com/video/${vimeo[1]}" allowfullscreen loading="lazy"></iframe>`;
+      return `<video src="${url}" controls preload="metadata"></video>`;
+    }
+    return `<img src="${url}" alt="${escapeHtml(item.caption || project.title)}" loading="lazy">`;
+  }
+
+  function renderGallery(){
+    const gallery = document.getElementById('mediaGallery');
+    const emptyMedia = document.getElementById('mediaEmpty');
+    const media = project.media || [];
+    emptyMedia.hidden = media.length !== 0;
+
+    gallery.innerHTML = media.map(item => `
+      <div class="media-item" data-media-id="${item.id}">
+        ${mediaEmbed(item)}
+        ${editing ? `<button class="media-remove" data-remove-media="${item.id}" aria-label="Quitar" data-focus>✕</button>` : ''}
+        ${item.caption ? `<p class="media-caption">${escapeHtml(item.caption)}</p>` : ''}
+      </div>
+    `).join('');
+
+    gallery.querySelectorAll('[data-remove-media]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        project.media = project.media.filter(m => m.id !== btn.dataset.removeMedia);
+        persist();
+        renderGallery();
+      });
+    });
+  }
+
+  function persist(){
+    const idx = data[category].findIndex(p => p.id === project.id);
+    if (idx > -1) data[category][idx] = project;
+    saveProjects(data);
+  }
+
+  function setEditing(state){
+    editing = state;
+    document.getElementById('mediaToolbar').hidden = !editing;
+    document.getElementById('toggleEdit').textContent = editing ? '✕ Salir de edición' : '✎ Editar proyecto';
+    document.getElementById('editForm').hidden = !editing;
+    document.getElementById('pDesc').hidden = editing;
+    if (editing){
+      document.getElementById('eTitle').value = project.title;
+      document.getElementById('eDesc').value = project.description || '';
+    }
+    renderGallery();
+  }
+
+  document.getElementById('toggleEdit').addEventListener('click', () => setEditing(!editing));
+
+  document.getElementById('editForm').addEventListener('submit', e => {
+    e.preventDefault();
+    project.title = document.getElementById('eTitle').value.trim() || project.title;
+    project.description = document.getElementById('eDesc').value.trim();
+    persist();
+    renderHeader();
+    document.title = `${project.title} — Kaizeen`;
+  });
+
+  document.getElementById('deleteProject').addEventListener('click', () => {
+    if (!confirm('¿Eliminar este proyecto por completo? Esta acción no se puede deshacer.')) return;
+    data[category] = data[category].filter(p => p.id !== project.id);
+    saveProjects(data);
+    window.location.href = `portafolio-${category}.html`;
+  });
+
+  document.getElementById('openAddMedia').addEventListener('click', () => openModal('addMediaModal'));
+
+  document.getElementById('mediaForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const type = document.getElementById('mType').value;
+    const url = document.getElementById('mUrl').value.trim();
+    const caption = document.getElementById('mCaption').value.trim();
+    if (!url) return;
+
+    project.media = project.media || [];
+    project.media.push({ id: uid('media'), type, url, caption });
+    persist();
+    e.target.reset();
+    closeModal('addMediaModal');
+    renderGallery();
+  });
+
+  renderHeader();
+  renderGallery();
+})();

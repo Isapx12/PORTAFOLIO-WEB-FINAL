@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyecto — Kaizeen</title>
+<meta name="description" content="Detalle del proyecto de Isabella Vásquez Castro — Kaizeen">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+
+<style>
+/* Estilos específicos para la página de proyecto */
+.project-page {
+  background: var(--crema);
+  color: var(--vino);
+  min-height: 100vh;
+  padding-top: 60px;
+  padding-bottom: 80px;
+}
+
+.project-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 6vw;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 34px;
+  font-size: .8rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--vino);
+  opacity: .75;
+  transition: opacity .2s ease;
+}
+.back-link:hover { opacity: 1; }
+
+.project-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 10px;
+}
+
+.project-title {
+  font-family: var(--display);
+  text-transform: uppercase;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  margin: 0;
+}
+
+.project-cat {
+  font-size: .72rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--morado);
+}
+
+.project-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-danger {
+  font-size: .74rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  border-radius: 30px;
+  border: 1px solid rgba(178, 58, 58, .5);
+  color: #b23a3a;
+  transition: background .2s ease, color .2s ease;
+  background: transparent;
+  cursor: pointer;
+}
+.btn-danger:hover { background: #b23a3a; color: #fff; }
+
+.btn-edit-project {
+  font-size: .74rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  border-radius: 30px;
+  border: 1px solid rgba(77, 14, 19, .3);
+  color: var(--vino);
+  transition: background .2s ease, color .2s ease;
+  background: transparent;
+  cursor: pointer;
+}
+.btn-edit-project:hover { background: var(--vino); color: var(--crema); }
+
+.project-desc {
+  max-width: 720px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: rgba(77, 14, 19, .85);
+  margin-bottom: 20px;
+  font-size: 1.05rem;
+}
+
+.project-edit-form {
+  max-width: 640px;
+  margin: 20px 0 30px;
+}
+.project-edit-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: .76rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--morado);
+  margin-bottom: 14px;
+}
+.project-edit-form input,
+.project-edit-form textarea {
+  font-family: var(--body);
+  font-size: .95rem;
+  padding: 12px 14px;
+  border: 1px solid rgba(77, 14, 19, .25);
+  background: #fff;
+  color: var(--vino);
+  border-radius: 2px;
+  resize: vertical;
+  width: 100%;
+}
+.project-edit-form input:focus,
+.project-edit-form textarea:focus {
+  outline: 2px solid var(--naranja);
+}
+
+.media-toolbar {
+  margin: 20px 0 30px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.btn-add-media {
+  font-size: .78rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  background: var(--naranja);
+  color: var(--vino);
+  font-weight: 700;
+  border-radius: 40px;
+  transition: transform .25s ease, background .25s ease;
+  cursor: pointer;
+  border: none;
+}
+.btn-add-media:hover { transform: translateY(-2px); background: var(--morado); color: var(--crema); }
+
+.media-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.media-item {
+  position: relative;
+  background: #000;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.media-item img,
+.media-item video {
+  width: 100%;
+  display: block;
+  max-height: 420px;
+  object-fit: cover;
+}
+.media-item iframe {
+  width: 100%;
+  aspect-ratio: 16/9;
+  display: block;
+  border: 0;
+}
+
+.media-caption {
+  padding: 12px 4px 0;
+  font-size: .82rem;
+  color: rgba(77, 14, 19, .75);
+}
+
+.media-remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .6);
+  color: #fff;
+  font-size: .8rem;
+  opacity: 0;
+  transition: opacity .2s ease;
+  z-index: 2;
+  border: none;
+  cursor: pointer;
+}
+.media-item:hover .media-remove { opacity: 1; }
+
+.project-missing {
+  text-align: center;
+  padding: 100px 20px;
+}
+.project-missing h2 {
+  font-family: var(--display);
+  text-transform: uppercase;
+  font-size: 1.8rem;
+  margin-bottom: 14px;
+}
+.project-missing p {
+  color: rgba(77, 14, 19, .7);
+  margin-bottom: 26px;
+}
+
+/* -------- MODAL -------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+  padding: 24px;
+}
+.modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .72);
+  backdrop-filter: blur(3px);
+}
+.modal-panel {
+  position: relative;
+  background: var(--crema);
+  color: var(--vino);
+  max-width: 640px;
+  width: 100%;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 46px 40px;
+  transform: translateY(24px) scale(.98);
+  transition: transform .35s ease;
+  border-radius: 4px;
+}
+.modal.open .modal-panel { transform: translateY(0) scale(1); }
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-size: 1rem;
+  width: 34px;
+  height: 34px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--vino);
+}
+.modal-title {
+  font-family: var(--display);
+  text-transform: uppercase;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  margin: 10px 0 16px;
+}
+.project-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+.project-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: .78rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--morado);
+}
+.project-form input,
+.project-form textarea {
+  font-family: var(--body);
+  font-size: .95rem;
+  padding: 12px 14px;
+  border: 1px solid rgba(77, 14, 19, .25);
+  background: #fff;
+  color: var(--vino);
+  border-radius: 2px;
+  resize: vertical;
+}
+.project-form input:focus,
+.project-form textarea:focus {
+  outline: 2px solid var(--naranja);
+}
+.project-form .btn-ghost {
+  align-self: flex-start;
+  border-color: var(--vino);
+  color: var(--vino);
+  animation: none;
+  opacity: 1;
+  cursor: pointer;
+  background: none;
+  padding: 12px 24px;
+  border: 1.5px solid var(--vino);
+}
+.project-form .btn-ghost:hover {
+  background: var(--vino);
+  color: var(--crema);
+}
+.form-hint {
+  font-size: .72rem;
+  color: rgba(77, 14, 19, .55);
+  margin-top: 16px;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .project-page { padding-top: 80px; }
+  .project-header { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body data-page="project">
+
+<!-- Custom cursor -->
+<div class="cursor-ring" id="cursorRing" aria-hidden="true">
+  <svg viewBox="0 0 60 60">
+    <circle class="cursor-circle-outer" cx="30" cy="30" r="26"/>
+    <circle class="cursor-circle-inner" cx="30" cy="30" r="3"/>
+    <line x1="30" y1="0" x2="30" y2="14" class="cursor-tick"/>
+    <line x1="30" y1="46" x2="30" y2="60" class="cursor-tick"/>
+    <line x1="0" y1="30" x2="14" y2="30" class="cursor-tick"/>
+    <line x1="46" y1="30" x2="60" y2="30" class="cursor-tick"/>
+  </svg>
+</div>
+
+<!-- Grain overlay -->
+<div class="grain" aria-hidden="true"></div>
+
+<main class="project-page">
+  <div class="project-container" id="projectContent" hidden>
+    <a href="#" id="backLink" class="back-link">← Volver</a>
+
+    <div class="project-header">
+      <div>
+        <span class="project-cat" id="pCategory">Categoría</span>
+        <h1 class="project-title" id="pTitle">Título del proyecto</h1>
+      </div>
+      <div class="project-actions">
+        <button class="btn-edit-project" id="toggleEdit">✎ Editar proyecto</button>
+        <button class="btn-danger" id="deleteProject">✕ Eliminar proyecto</button>
+      </div>
+    </div>
+
+    <div id="pDesc" class="project-desc">Descripción del proyecto</div>
+
+    <!-- Formulario de edición -->
+    <form class="project-edit-form" id="editForm" hidden>
+      <label>Título <input type="text" id="eTitle" required></label>
+      <label>Descripción <textarea id="eDesc" rows="4"></textarea></label>
+      <button type="submit" class="btn-ghost" data-focus>Guardar cambios</button>
+    </form>
+
+    <!-- Barra de herramientas de medios -->
+    <div class="media-toolbar" id="mediaToolbar">
+      <button class="btn-add-media" id="openAddMedia">+ Agregar imagen o video</button>
+    </div>
+
+    <!-- Galería de medios -->
+    <div class="media-gallery" id="mediaGallery"></div>
+    <p id="mediaEmpty" hidden style="color: rgba(77,14,19,.5); font-weight:300; margin-top:20px;">
+      Aún no hay imágenes en este proyecto. Agrega una desde el botón de arriba.
+    </p>
+  </div>
+
+  <!-- Mensaje de proyecto no encontrado -->
+  <div class="project-missing" id="projectMissing" hidden>
+    <h2>Proyecto no encontrado</h2>
+    <p>El proyecto que buscas no existe o ha sido eliminado.</p>
+    <a href="portafolio-fotografia.html" class="btn-ghost" style="display:inline-flex;">Volver al portafolio</a>
+  </div>
+</main>
+
+<!-- Modal para agregar medios -->
+<div class="modal" id="addMediaModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close aria-label="Cerrar" data-focus>✕</button>
+    <h3 class="modal-title">Agregar imagen o video</h3>
+    <form id="mediaForm" class="project-form">
+      <label>Tipo
+        <select id="mType">
+          <option value="image">Imagen</option>
+          <option value="video">Video</option>
+        </select>
+      </label>
+      <label>URL
+        <input type="url" id="mUrl" required placeholder="https://...">
+      </label>
+      <label>Título / descripción (opcional)
+        <input type="text" id="mCaption" placeholder="Descripción breve...">
+      </label>
+      <button type="submit" class="btn-ghost" data-focus>Agregar</button>
+    </form>
+    <p class="form-hint">Puedes usar URLs de YouTube, Vimeo, o imágenes directas.</p>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

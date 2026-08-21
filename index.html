@@ -9,8 +9,95 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+
+<style>
+/* ========================================= */
+/* ESTILOS DE KAY - INTEGRADOS DIRECTAMENTE   */
+/* ========================================= */
+
+/* Contenedores flotantes generales */
+.kay-float {
+  position: absolute;
+  pointer-events: none; /* No interfiere con clics */
+  z-index: 5;
+  transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.kay-float img {
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 25px rgba(0,0,0,0.12));
+}
+
+/* Kay en el HERO */
+.kay-hero {
+  bottom: -30px;
+  right: 2%;
+  transform: rotate(5deg);
+}
+.kay-hero img { width: 260px; }
+
+/* Kay en IDEA CENTRAL */
+.kay-idea {
+  top: 15%;
+  left: -50px;
+  transform: rotate(-10deg);
+}
+.kay-idea img { width: 180px; }
+
+/* Kay en SOBRE MÍ */
+.kay-sobre {
+  bottom: -20px;
+  right: -10px;
+  transform: rotate(5deg);
+}
+.kay-sobre img { width: 160px; }
+
+/* Kays pequeñas en el PORTAFOLIO */
+.kay-small {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.kay-small img {
+  width: 110px;
+  height: auto;
+  object-fit: contain;
+}
+
+.kay-foto {
+  top: -30px;
+  right: -40px;
+  transform: rotate(15deg);
+}
+
+.kay-ilustra {
+  bottom: -40px;
+  left: -10px;
+  transform: rotate(-10deg);
+}
+
+/* INTERACCIONES HOVER (Se mueven cuando pasas el mouse por la sección) */
+.hero:hover .kay-hero { transform: translateY(-25px) rotate(12deg) scale(1.05); }
+.idea:hover .kay-idea { transform: translateX(30px) rotate(0deg) scale(1.05); }
+.sobre-mi:hover .kay-sobre { transform: translateX(-20px) rotate(-5deg) scale(1.05); }
+
+/* En el grid del portafolio, se mueven al pasar el mouse sobre su tarjeta */
+.cat-card:hover ~ .kay-foto { transform: translateY(20px) rotate(25deg) scale(1.1); }
+.cat-card:hover ~ .kay-ilustra { transform: translateY(-20px) rotate(-20deg) scale(1.1); }
+
+/* OCULTAR EN MÓVILES */
+@media (max-width: 768px) {
+  .kay-float, .kay-small {
+    display: none;
+  }
+}
+</style>
+
 </head>
-<body>
+<body data-page="home">
 
 <!-- Custom cursor: crosshair / enfoque -->
 <div class="cursor-ring" id="cursorRing" aria-hidden="true">
@@ -31,7 +118,7 @@
   <ul class="rail-dots">
     <li><a href="#inicio" class="dot" data-label="Inicio" data-focus><span>01</span></a></li>
     <li><a href="#idea" class="dot" data-label="Idea Central" data-focus><span>02</span></a></li>
-    <li><a href="#proceso" class="dot" data-label="Proceso" data-focus><span>03</span></a></li>
+    <li><a href="#sobre-mi" class="dot" data-label="Sobre Mí" data-focus><span>03</span></a></li>
     <li><a href="#portafolio" class="dot" data-label="Portafolio" data-focus><span>04</span></a></li>
     <li><a href="#contacto" class="dot" data-label="Contacto" data-focus><span>05</span></a></li>
   </ul>
@@ -44,7 +131,7 @@
 <div class="mobile-menu" id="mobileMenu">
   <a href="#inicio" data-focus>Inicio</a>
   <a href="#idea" data-focus>Idea Central</a>
-  <a href="#proceso" data-focus>Proceso</a>
+  <a href="#sobre-mi" data-focus>Sobre Mí</a>
   <a href="#portafolio" data-focus>Portafolio</a>
   <a href="#contacto" data-focus>Contacto</a>
 </div>
@@ -104,26 +191,52 @@
         encapsular y proteger la esencia más pura de cada cliente.</p>
       </article>
     </div>
+
+    <!-- KAY: Pintando en caballete (Imagen 8) -->
+    <div class="kay-float kay-idea">
+      <img src="images/pintando.png" alt="Kay pintando en su caballete" loading="lazy">
+    </div>
   </section>
 
-  <!-- PROCESO -->
-  <section id="proceso" class="proceso">
+  <!-- SOBRE MÍ -->
+  <section id="sobre-mi" class="sobre-mi">
     <div class="section-head">
       <span class="section-num">03</span>
-      <h2 class="section-title">Proceso <em>Creativo</em></h2>
+      <h2 class="section-title">Sobre <em>Mí</em></h2>
     </div>
-    <p class="proceso-sub">Nueve etapas que estructuran cada proyecto, de la idea a la pieza final.</p>
 
-    <div class="proceso-rail" id="procesoRail">
-      <div class="proceso-step" data-focus><span class="pnum">01</span><h4>Investigación</h4></div>
-      <div class="proceso-step" data-focus><span class="pnum">02</span><h4>Concepto</h4></div>
-      <div class="proceso-step" data-focus><span class="pnum">03</span><h4>Moodboard</h4></div>
-      <div class="proceso-step" data-focus><span class="pnum">04</span><h4>Dirección de Arte</h4></div>
-      <div class="proceso-step" data-focus><span class="pnum">05</span><h4>Guion / Storyboard</h4></div>
-      <div class="proceso-step" data-focus><span class="pnum">06</span><h4>Producción</h4></div>
-      <div class="proceso-step" data-focus><span class="pnum">07</span><h4>Registro</h4></div>
-      <div class="proceso-step" data-focus><span class="pnum">08</span><h4>Postproducción</h4></div>
-      <div class="proceso-step" data-focus><span class="pnum">09</span><h4>Prototipo</h4></div>
+    <div class="sobre-grid">
+      <div class="sobre-slideshow" id="aboutSlideshow">
+        <div class="slideshow-track" id="aboutSlides"></div>
+        <div class="slideshow-empty" id="aboutSlidesEmpty">
+          <span>Aún no hay fotos</span>
+        </div>
+        <div class="slideshow-dots" id="aboutDots"></div>
+        <button class="slide-add" id="addPhotoBtn" data-focus>+ Foto</button>
+        <button class="slide-del" id="delPhotoBtn" data-focus hidden>Quitar esta foto</button>
+      </div>
+
+      <div class="sobre-info">
+        <div class="sobre-display" id="aboutDisplay"></div>
+
+        <form class="sobre-form" id="aboutForm" hidden>
+          <label>Nombre<input type="text" id="aName" placeholder="Isabella Vásquez Castro"></label>
+          <label>Rol / Tagline<input type="text" id="aRole" placeholder="Diseñadora · Fotógrafa · Cineasta · Directora de Arte"></label>
+          <label>Ubicación<input type="text" id="aLocation" placeholder="Bogotá, Colombia"></label>
+          <label>Biografía<textarea id="aBio" rows="6" placeholder="Cuenta quién eres, tu trayectoria y tu forma de trabajar..."></textarea></label>
+          <div class="form-actions">
+            <button type="submit" class="btn-ghost" data-focus>Guardar</button>
+            <button type="button" class="btn-text" id="cancelAbout" data-focus>Cancelar</button>
+          </div>
+        </form>
+
+        <button class="btn-edit" id="editAboutBtn" data-focus>✎ Editar información</button>
+      </div>
+    </div>
+
+    <!-- KAY: Leyendo el libro (Imagen 6) -->
+    <div class="kay-float kay-sobre">
+      <img src="images/leyendo.png" alt="Kay leyendo un libro" loading="lazy">
     </div>
   </section>
 
@@ -133,17 +246,39 @@
       <span class="section-num">04</span>
       <h2 class="section-title">Portafolio</h2>
     </div>
+    <p class="portafolio-lead">Explora mi trabajo por categoría.</p>
 
-    <div class="portafolio-toolbar">
-      <div class="filters" id="filters">
-        <button class="filter-btn active" data-filter="all" data-focus>Todos</button>
+    <div class="cat-grid">
+      
+      <!-- Fotografía -->
+      <a class="cat-card" href="portafolio-fotografia.html" data-focus>
+        <span class="cat-num">01</span>
+        <h3>Fotografía</h3>
+        <span class="cat-count" data-cat-count="fotografia">— proyectos</span>
+        <span class="cat-arrow">Explorar <span class="arrow">→</span></span>
+      </a>
+
+      <!-- Publicidad -->
+      <a class="cat-card" href="portafolio-publicidad.html" data-focus>
+        <span class="cat-num">02</span>
+        <h3>Publicidad</h3>
+        <span class="cat-count" data-cat-count="publicidad">— proyectos</span>
+        <span class="cat-arrow">Explorar <span class="arrow">→</span></span>
+      </a>
+
+      <!-- Ilustraciones -->
+      <a class="cat-card" href="portafolio-ilustraciones.html" data-focus>
+        <span class="cat-num">03</span>
+        <h3>Ilustraciones</h3>
+        <span class="cat-count" data-cat-count="ilustraciones">— proyectos</span>
+        <span class="cat-arrow">Explorar <span class="arrow">→</span></span>
+      </a>
+      <!-- KAY: Con libreta de dibujo (Imagen 3) -->
+      <div class="kay-small kay-ilustra">
+        <img src="images/saltando.png" alt="Kay dibujando" loading="lazy">
       </div>
-      <button class="btn-add" id="openAddProject" data-focus>+ Agregar proyecto</button>
+
     </div>
-
-    <div class="grid" id="projectGrid"></div>
-
-    <p class="empty-state" id="emptyState" hidden>Aún no hay proyectos en esta categoría. Agrega el primero.</p>
   </section>
 
   <!-- CONTACTO -->
@@ -154,11 +289,11 @@
     </svg>
     <h2 class="contacto-title">Construyamos <em>algo memorable</em>.</h2>
     <p class="contacto-sub">Diseño · Fotografía · Cine · Dirección de Arte</p>
-    <a href="mailto:hola@isabella.vc" class="contacto-mail" data-focus>hola@isabella.vc</a>
+    <a href="mailto:isabellavasquezc12@gmail.com" class="contacto-mail" data-focus>isabellavasquezc12@gmail.com</a>
     <div class="contacto-links">
-      <a href="#" data-focus>Instagram</a>
-      <a href="#" data-focus>LinkedIn</a>
-      <a href="#" data-focus>Behance</a>
+      <a href="https://www.instagram.com/kaizee_nstudio/" data-focus>Instagram</a>
+      <a href="https://www.linkedin.com/in/isabella-v%C3%A1squez-castro-501874396/" data-focus>LinkedIn</a>
+      <a href="https://wa.me/573115525451" data-focus>Whatsapp</a>
     </div>
     <div class="contacto-foot">
       <span>Kaizeen © <span id="year"></span></span>
@@ -168,38 +303,42 @@
 
 </main>
 
-<!-- Project modal (view) -->
-<div class="modal" id="projectModal" aria-hidden="true">
+<!-- Add photo modal -->
+<div class="modal" id="photoModal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true">
     <button class="modal-close" data-close aria-label="Cerrar" data-focus>✕</button>
-    <span class="modal-cat" id="modalCat"></span>
-    <h3 class="modal-title" id="modalTitle"></h3>
-    <p class="modal-desc" id="modalDesc"></p>
-    <div class="modal-media" id="modalMedia"></div>
-    <a class="modal-link" id="modalLink" target="_blank" rel="noopener" data-focus hidden>Ver proyecto completo →</a>
-  </div>
-</div>
-
-<!-- Add project modal -->
-<div class="modal" id="addModal" aria-hidden="true">
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal-panel" role="dialog" aria-modal="true">
-    <button class="modal-close" data-close aria-label="Cerrar" data-focus>✕</button>
-    <span class="modal-cat">Nuevo</span>
-    <h3 class="modal-title">Agregar proyecto</h3>
-    <form id="projectForm" class="project-form">
-      <label>Título<input type="text" id="fTitle" required placeholder="Ej. Deluxe"></label>
-      <label>Categoría<input type="text" id="fCategory" required placeholder="Ej. Identidad Visual"></label>
-      <label>Descripción<textarea id="fDesc" rows="3" placeholder="Breve descripción del proyecto"></textarea></label>
-      <label>URL de imagen (opcional)<input type="url" id="fImage" placeholder="https://..."></label>
-      <label>Link externo (opcional)<input type="url" id="fLink" placeholder="https://..."></label>
-      <button type="submit" class="btn-ghost" data-focus>Guardar proyecto</button>
+    <span class="modal-cat">Sobre mí</span>
+    <h3 class="modal-title">Agregar foto</h3>
+    <form id="photoForm" class="project-form">
+      <label>URL de la imagen<input type="url" id="pUrl" required placeholder="https://..."></label>
+      <button type="submit" class="btn-ghost" data-focus>Agregar</button>
     </form>
-    <p class="form-hint">Se guarda en este navegador. Para publicarlo en el sitio real, exporta y pega los datos en <code>script.js</code>.</p>
+    <p class="form-hint">Se guarda en este navegador. Las fotos rotan automáticamente cada pocos segundos.</p>
   </div>
 </div>
 
 <script src="script.js"></script>
+
+<script>
+// =========================================
+// INTERACCIÓN DE KAY (Seguimiento al mouse)
+// =========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const kayElements = document.querySelectorAll('.kay-float, .kay-small');
+
+  document.addEventListener('mousemove', (e) => {
+    // Calculamos un desplazamiento muy sutil basado en la posición del mouse
+    const x = (window.innerWidth - e.clientX * 2) / 100;
+    const y = (window.innerHeight - e.clientY * 2) / 100;
+
+    kayElements.forEach(el => {
+      // Movimiento suave de ±3px para darle vida
+      el.style.transform = `translate(${x * 0.8}px, ${y * 0.8}px) rotate(${x * 0.15}deg)`;
+    });
+  });
+});
+</script>
+
 </body>
 </html>
