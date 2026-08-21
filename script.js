@@ -137,7 +137,6 @@ document.addEventListener('keydown', e => {
 
   const ABOUT_KEY = 'kaizeen_about_v1';
   
-  // ===== DATOS POR DEFECTO (SIEMPRE VISIBLES EN GITHUB PAGES) =====
   const defaultAbout = {
     name: 'Isabella Vásquez Castro',
     role: 'Diseñadora · Fotógrafa · Cineasta · Directora de Arte',
@@ -158,11 +157,9 @@ document.addEventListener('keydown', e => {
     try{
       const raw = JSON.parse(localStorage.getItem(ABOUT_KEY));
       if (raw && raw.photos && raw.photos.length > 0){
-        // Si hay datos guardados, combinarlos con los por defecto
         return { ...defaultAbout, ...raw };
       }
     }catch(e){}
-    // Si no hay datos guardados, usar los por defecto
     return { ...defaultAbout };
   }
   
@@ -231,7 +228,6 @@ document.addEventListener('keydown', e => {
     }
   }
 
-  // Add photo
   document.getElementById('addPhotoBtn').addEventListener('click', () => openModal('photoModal'));
   document.getElementById('photoForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -246,7 +242,6 @@ document.addEventListener('keydown', e => {
     closeModal('photoModal');
   });
 
-  // Remove current photo
   document.getElementById('delPhotoBtn').addEventListener('click', () => {
     if (!about.photos || !about.photos.length) return;
     about.photos.splice(slideIndex, 1);
@@ -255,7 +250,6 @@ document.addEventListener('keydown', e => {
     restartTimer();
   });
 
-  // Edit info
   const editBtn = document.getElementById('editAboutBtn');
   const form = document.getElementById('aboutForm');
   editBtn.addEventListener('click', () => {
@@ -292,56 +286,34 @@ document.addEventListener('keydown', e => {
 
 
 /* ============================================
-   DATA LAYER — proyectos por categoría (CON DATOS POR DEFECTO)
+   DATA LAYER — proyectos por categoría
 ============================================ */
 const PROJECTS_KEY = 'kaizeen_projects_v3';
 const CATEGORY_LABELS = { fotografia: 'Fotografía', publicidad: 'Publicidad', ilustraciones: 'Ilustraciones' };
 
-// ===== DATOS POR DEFECTO DE PROYECTOS (SIEMPRE VISIBLES EN GITHUB PAGES) =====
+// ===== DATOS POR DEFECTO - SIN IMÁGENES =====
 const DEFAULT_PROJECTS = {
   fotografia: [
     {
       id: 'proj-maquillaje',
       title: 'Maquillaje Artístico',
       description: 'Proyecto de maquillaje editorial inspirado en el surrealismo. Una exploración de texturas, colores y formas que desafían los límites del maquillaje convencional.',
-      cover: 'images/maquillajeartistico/DSC_0033.JPG',
-      media: [
-        { id: 'media-1', type: 'image', url: 'images/maquillajeartistico/DSC_0033.JPG', caption: 'Maquillaje editorial - Sesión 1' },
-        { id: 'media-2', type: 'image', url: 'images/maquillajeartistico/DSC_0052.JPG', caption: 'Maquillaje editorial - Sesión 2' },
-        { id: 'media-3', type: 'image', url: 'images/maquillajeartistico/DSC_0054.JPG', caption: 'Maquillaje editorial - Sesión 3' },
-        { id: 'media-4', type: 'image', url: 'images/maquillajeartistico/DSC_0057.JPG', caption: 'Maquillaje editorial - Sesión 4' },
-        { id: 'media-5', type: 'image', url: 'images/maquillajeartistico/DSC_0058.JPG', caption: 'Maquillaje editorial - Sesión 5' },
-        { id: 'media-6', type: 'image', url: 'images/maquillajeartistico/DSC_0060.JPG', caption: 'Maquillaje editorial - Sesión 6' },
-        { id: 'media-7', type: 'image', url: 'images/maquillajeartistico/DSC_0062.JPG', caption: 'Maquillaje editorial - Sesión 7' },
-        { id: 'media-8', type: 'image', url: 'images/maquillajeartistico/DSC_0063.JPG', caption: 'Maquillaje editorial - Sesión 8' },
-        { id: 'media-9', type: 'image', url: 'images/maquillajeartistico/DSC_0065.JPG', caption: 'Maquillaje editorial - Sesión 9' },
-        { id: 'media-10', type: 'image', url: 'images/maquillajeartistico/DSC_0067.JPG', caption: 'Maquillaje editorial - Sesión 10' },
-        { id: 'media-11', type: 'image', url: 'images/maquillajeartistico/DSC_0068.JPG', caption: 'Maquillaje editorial - Sesión 11' },
-        { id: 'media-12', type: 'image', url: 'images/maquillajeartistico/DSC_0070.JPG', caption: 'Maquillaje editorial - Sesión 12' },
-        { id: 'media-13', type: 'image', url: 'images/maquillajeartistico/DSC_0072.JPG', caption: 'Maquillaje editorial - Sesión 13' }
-      ]
+      cover: '',
+      media: []
     },
     {
       id: 'proj-boudoir',
       title: 'Galería Boudoir',
       description: 'Sesión de fotografía boudoir que celebra la intimidad, la luz y la belleza natural. Un espacio donde la vulnerabilidad se convierte en fortaleza.',
-      cover: 'images/DSC_0010.JPG',
-      media: [
-        { id: 'media-b1', type: 'image', url: 'images/DSC_0010.JPG', caption: 'Boudoir - Luz natural' },
-        { id: 'media-b2', type: 'image', url: 'images/DSC_0020.JPG', caption: 'Boudoir - Juego de sombras' },
-        { id: 'media-b3', type: 'image', url: 'images/DSC_0042.JPG', caption: 'Boudoir - Intimidad' }
-      ]
+      cover: '',
+      media: []
     },
     {
       id: 'proj-casuales',
       title: 'Casuales',
       description: 'Fotografía de retrato en entornos cotidianos. Capturando la esencia de las personas en su día a día, sin artificios.',
-      cover: 'images/DSC_0043.JPG',
-      media: [
-        { id: 'media-c1', type: 'image', url: 'images/DSC_0043.JPG', caption: 'Retrato casual 1' },
-        { id: 'media-c2', type: 'image', url: 'images/DSC_0059.JPG', caption: 'Retrato casual 2' },
-        { id: 'media-c3', type: 'image', url: 'images/DSC_0066.JPG', caption: 'Retrato casual 3' }
-      ]
+      cover: '',
+      media: []
     }
   ],
   publicidad: [
@@ -349,11 +321,8 @@ const DEFAULT_PROJECTS = {
       id: 'proj-ad-1',
       title: 'Campaña Editorial',
       description: 'Campaña publicitaria para revista de moda. Dirección de arte y fotografía para editorial de lujo.',
-      cover: 'images/DSC_0006.JPG',
-      media: [
-        { id: 'media-ad1', type: 'image', url: 'images/DSC_0006.JPG', caption: 'Editorial - Portada' },
-        { id: 'media-ad2', type: 'image', url: 'images/DSC_0010.JPG', caption: 'Editorial - Interior' }
-      ]
+      cover: '',
+      media: []
     }
   ],
   ilustraciones: [
@@ -361,11 +330,8 @@ const DEFAULT_PROJECTS = {
       id: 'proj-ill-1',
       title: 'Serie Digital',
       description: 'Ilustraciones digitales que exploran el surrealismo y la identidad visual contemporánea.',
-      cover: 'images/Dibujando.png',
-      media: [
-        { id: 'media-ill1', type: 'image', url: 'images/Dibujando.png', caption: 'Ilustración 1' },
-        { id: 'media-ill2', type: 'image', url: 'images/saltando.png', caption: 'Ilustración 2' }
-      ]
+      cover: '',
+      media: []
     }
   ]
 };
@@ -374,9 +340,7 @@ function loadProjects(){
   try{
     const raw = JSON.parse(localStorage.getItem(PROJECTS_KEY));
     if (raw) {
-      // Combinar datos guardados con los por defecto
       const merged = { ...DEFAULT_PROJECTS };
-      // Para cada categoría, si hay datos guardados, los usamos
       Object.keys(raw).forEach(cat => {
         if (raw[cat] && raw[cat].length > 0) {
           merged[cat] = raw[cat];
@@ -385,7 +349,7 @@ function loadProjects(){
       return merged;
     }
   }catch(e){}
-  return JSON.parse(JSON.stringify(DEFAULT_PROJECTS)); // Copia profunda
+  return JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
 }
 
 function saveProjects(data){ 
@@ -428,9 +392,7 @@ function saveProjects(data){
 
     grid.innerHTML = list.map(p => `
       <article class="card reveal in" data-id="${p.id}" data-focus tabindex="0">
-        ${p.cover
-          ? `<img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.title)}" loading="lazy">`
-          : `<div class="card-fallback">${escapeHtml(p.title)}</div>`}
+        <div class="card-fallback">${escapeHtml(p.title)}</div>
         <div class="card-info">
           <span class="card-cat">${escapeHtml(CATEGORY_LABELS[category] || category)}</span>
           <h3 class="card-title">${escapeHtml(p.title)}</h3>
@@ -471,10 +433,9 @@ function saveProjects(data){
       e.preventDefault();
       const title = document.getElementById('fTitle').value.trim();
       const description = document.getElementById('fDesc').value.trim();
-      const cover = document.getElementById('fImage').value.trim();
       if (!title) return;
 
-      const project = { id: uid('proj'), title, description, cover, media: [] };
+      const project = { id: uid('proj'), title, description, cover: '', media: [] };
       data[category] = data[category] || [];
       data[category].push(project);
       saveProjects(data);
@@ -489,7 +450,7 @@ function saveProjects(data){
 
 
 /* ============================================
-   PROJECT DETAIL PAGE — proyecto.html
+   PROJECT DETAIL PAGE — proyecto.html (SIN IMÁGENES)
 ============================================ */
 (function projectPage(){
   if (document.body.dataset.page !== 'project') return;
@@ -526,39 +487,21 @@ function saveProjects(data){
     document.getElementById('pDesc').textContent = project.description || 'Sin descripción todavía.';
   }
 
-  function mediaEmbed(item){
-    const url = escapeHtml(item.url);
-    if (item.type === 'video'){
-      const yt = item.url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{6,})/);
-      const vimeo = item.url.match(/vimeo\.com\/(\d+)/);
-      if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen loading="lazy"></iframe>`;
-      if (vimeo) return `<iframe src="https://player.vimeo.com/video/${vimeo[1]}" allowfullscreen loading="lazy"></iframe>`;
-      return `<video src="${url}" controls preload="metadata"></video>`;
-    }
-    return `<img src="${url}" alt="${escapeHtml(item.caption || project.title)}" loading="lazy">`;
-  }
-
+  // Galería vacía - sin imágenes
   function renderGallery(){
     const gallery = document.getElementById('mediaGallery');
     const emptyMedia = document.getElementById('mediaEmpty');
     const media = project.media || [];
     emptyMedia.hidden = media.length !== 0;
 
-    gallery.innerHTML = media.map(item => `
-      <div class="media-item" data-media-id="${item.id}">
-        ${mediaEmbed(item)}
-        ${editing ? `<button class="media-remove" data-remove-media="${item.id}" aria-label="Quitar" data-focus>✕</button>` : ''}
-        ${item.caption ? `<p class="media-caption">${escapeHtml(item.caption)}</p>` : ''}
-      </div>
-    `).join('');
-
-    gallery.querySelectorAll('[data-remove-media]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        project.media = project.media.filter(m => m.id !== btn.dataset.removeMedia);
-        persist();
-        renderGallery();
-      });
-    });
+    // Mostrar solo un mensaje si hay medios, pero sin imágenes
+    if (media.length > 0) {
+      gallery.innerHTML = `<p style="color: rgba(77,14,19,.5); font-weight:300; padding: 20px 0;">
+        Este proyecto tiene ${media.length} archivo(s) multimedia asociado(s), pero no se muestran en esta vista.
+      </p>`;
+    } else {
+      gallery.innerHTML = '';
+    }
   }
 
   function persist(){
@@ -598,21 +541,17 @@ function saveProjects(data){
     window.location.href = `portafolio-${category}.html`;
   });
 
-  document.getElementById('openAddMedia').addEventListener('click', () => openModal('addMediaModal'));
+  // Ocultar el botón de agregar medios
+  const addMediaBtn = document.getElementById('openAddMedia');
+  if (addMediaBtn) {
+    addMediaBtn.style.display = 'none';
+  }
 
+  // Si se intenta agregar medios, no hacer nada
   document.getElementById('mediaForm').addEventListener('submit', e => {
     e.preventDefault();
-    const type = document.getElementById('mType').value;
-    const url = document.getElementById('mUrl').value.trim();
-    const caption = document.getElementById('mCaption').value.trim();
-    if (!url) return;
-
-    project.media = project.media || [];
-    project.media.push({ id: uid('media'), type, url, caption });
-    persist();
-    e.target.reset();
+    // No se agregan medios
     closeModal('addMediaModal');
-    renderGallery();
   });
 
   renderHeader();
