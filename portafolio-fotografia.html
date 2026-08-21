@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fotografía — Kaizeen | Isabella Vásquez Castro</title>
-<meta name="description" content="Proyectos de fotografía de Isabella Vásquez Castro — Kaizeen.">
+<title>Fotografía — Kaizeen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -13,71 +12,57 @@
 <body data-page="category" data-category="fotografia">
 
 <div class="cursor-ring" id="cursorRing" aria-hidden="true">
-  <svg viewBox="0 0 60 60"><circle class="cursor-circle-outer" cx="30" cy="30" r="26"/><circle class="cursor-circle-inner" cx="30" cy="30" r="3"/><line x1="30" y1="0" x2="30" y2="14" class="cursor-tick"/><line x1="30" y1="46" x2="30" y2="60" class="cursor-tick"/><line x1="0" y1="30" x2="14" y2="30" class="cursor-tick"/><line x1="46" y1="30" x2="60" y2="30" class="cursor-tick"/></svg>
+  <svg viewBox="0 0 60 60">
+    <circle class="cursor-circle-outer" cx="30" cy="30" r="26"/>
+    <circle class="cursor-circle-inner" cx="30" cy="30" r="3"/>
+    <line x1="30" y1="0" x2="30" y2="14" class="cursor-tick"/>
+    <line x1="30" y1="46" x2="30" y2="60" class="cursor-tick"/>
+    <line x1="0" y1="30" x2="14" y2="30" class="cursor-tick"/>
+    <line x1="46" y1="30" x2="60" y2="30" class="cursor-tick"/>
+  </svg>
 </div>
+
 <div class="grain" aria-hidden="true"></div>
 
-<nav class="rail" aria-label="Navegación principal">
-  <a href="index.html#inicio" class="rail-logo" data-focus>
-    <svg viewBox="105 1160 355 500" class="logo-mark" aria-label="Kaizeen">
-      <path fill="currentColor" d="M381.9,1428.8h-106.65l1.08,217.54h-22.36s-114.87-210.41-67.32-469.55l23.77,8.32s-40.2,138.72,23.91,338.51c5.61,17.48,12.01,35.42,19.31,53.78v-173.08l185.26.58,4.38,22.72c-.17-.05-212.8,107.25-302.55,70.54-8.77-3.59-16.13-14.94-17.16-23.04-1.47-11.63-2.75-30.66,21.55-52.29,0,0,40.56-50.22,223.63-93.26l5.48,23.91s-179.4,44.91-222.53,93.26c-7.77,8.71-9.05,24.01-1.1,29.89,5.86,4.33,14.59,7.33,26.31,8.37,0,0,70.16,8.37,204.99-56.2Z"/>
-      <path fill="currentColor" d="M239.24,1283.29c-16.71,0-30.25,14.51-30.25,32.41s13.55,32.41,30.25,32.41,30.25-14.51,30.25-32.41-13.54-32.41-30.25-32.41ZM239.96,1330.83c-7.56,0-13.69-6.77-13.69-15.13s6.13-15.13,13.69-15.13,13.69,6.77,13.69,15.13-6.13,15.13-13.69,15.13Z"/>
-    </svg>
-  </a>
-  <ul class="rail-dots">
-    <li><a href="index.html#inicio" class="dot" data-label="Inicio" data-focus><span>01</span></a></li>
-    <li><a href="index.html#idea" class="dot" data-label="Idea Central" data-focus><span>02</span></a></li>
-    <li><a href="index.html#sobre-mi" class="dot" data-label="Sobre Mí" data-focus><span>03</span></a></li>
-    <li><a href="index.html#portafolio" class="dot is-active" data-label="Portafolio" data-focus><span>04</span></a></li>
-    <li><a href="index.html#contacto" class="dot" data-label="Contacto" data-focus><span>05</span></a></li>
-  </ul>
-  <button class="rail-menu-btn" id="menuBtn" aria-label="Abrir menú" data-focus>
-    <span></span><span></span><span></span>
-  </button>
-</nav>
-
-<div class="mobile-menu" id="mobileMenu">
-  <a href="index.html#inicio" data-focus>Inicio</a>
-  <a href="index.html#idea" data-focus>Idea Central</a>
-  <a href="index.html#sobre-mi" data-focus>Sobre Mí</a>
-  <a href="index.html#portafolio" data-focus>Portafolio</a>
-  <a href="index.html#contacto" data-focus>Contacto</a>
-</div>
-
-<main>
-  <section class="cat-page">
-    <a class="back-link" href="index.html#portafolio" data-focus>← Volver al portafolio</a>
-
+<main class="cat-page">
+  <div class="project-container">
+    <a href="index.html#portafolio" class="back-link">← Volver al portafolio</a>
+    
     <div class="section-head light">
       <span class="section-num">01</span>
-      <h2 class="section-title">Fotografía</h2>
+      <h1 class="section-title">Fotografía</h1>
     </div>
-    <p class="portafolio-lead">Pasa el cursor sobre un proyecto y haz clic para ver su página completa.</p>
+    
+    <p style="font-weight:300; margin-bottom: 30px; color: var(--vino); opacity:.7;">
+      Pasa el cursor sobre un proyecto y haz clic para ver su página completa.
+    </p>
 
     <div class="portafolio-toolbar">
-      <span class="cat-project-count" id="projectCount"></span>
-      <button class="btn-add" id="openAddProject" data-focus>+ Agregar proyecto</button>
+      <span class="cat-project-count" id="projectCount">— proyectos</span>
+      <button class="btn-add" id="openAddProject">+ Agregar proyecto</button>
     </div>
 
     <div class="grid" id="projectGrid"></div>
-    <p class="empty-state" id="emptyState" hidden>Aún no hay proyectos aquí. Agrega el primero.</p>
-  </section>
+    <div class="empty-state" id="emptyState" hidden>
+      <p>No hay proyectos en esta categoría todavía. ¡Agrega uno!</p>
+    </div>
+  </div>
 </main>
 
-<!-- Add project modal -->
+<!-- Modal para agregar proyecto -->
 <div class="modal" id="addModal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true">
     <button class="modal-close" data-close aria-label="Cerrar" data-focus>✕</button>
-    <span class="modal-cat">Nuevo — Fotografía</span>
+    <span class="modal-cat">Nuevo proyecto</span>
     <h3 class="modal-title">Agregar proyecto</h3>
     <form id="projectForm" class="project-form">
-      <label>Título<input type="text" id="fTitle" required placeholder="Nombre del proyecto"></label>
-      <label>Descripción breve<textarea id="fDesc" rows="3" placeholder="De qué se trata este proyecto"></textarea></label>
-      <label>Imagen de portada (URL, opcional)<input type="url" id="fImage" placeholder="https://..."></label>
-      <button type="submit" class="btn-ghost" data-focus>Crear proyecto</button>
+      <label>Título <input type="text" id="fTitle" required placeholder="Nombre del proyecto"></label>
+      <label>Descripción <textarea id="fDesc" rows="4" placeholder="Descripción breve..."></textarea></label>
+      <label>URL de portada <input type="url" id="fImage" placeholder="https://..."></label>
+      <button type="submit" class="btn-ghost" data-focus>Agregar proyecto</button>
     </form>
-    <p class="form-hint">Después de crearlo, entra al proyecto para agregar más imágenes, videos y detalles.</p>
+    <p class="form-hint">Los proyectos se guardan en este navegador. Puedes agregar imágenes después desde la página del proyecto.</p>
   </div>
 </div>
 
