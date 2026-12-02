@@ -311,10 +311,10 @@
     <span class="modal-cat">Sobre mí</span>
     <h3 class="modal-title">Agregar foto</h3>
     <form id="photoForm" class="project-form">
-      <label>URL de la imagen<input type="url" id="pUrl" required placeholder="https://..."></label>
+      <label>URL de la imagen<input type="text" id="pUrl" required placeholder="images/mi-foto.jpg  o  https://..."></label>
       <button type="submit" class="btn-ghost" data-focus>Agregar</button>
     </form>
-    <p class="form-hint">Se guarda en este navegador. Las fotos rotan automáticamente cada pocos segundos.</p>
+    <p class="form-hint">Pon la foto en la carpeta images/ y escribe su ruta. Las fotos rotan automáticamente cada pocos segundos.</p>
   </div>
 </div>
 
@@ -334,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     kayElements.forEach(el => {
       // Movimiento suave de ±3px para darle vida
-      el.style.transform = `translate(${x * 0.8}px, ${y * 0.8}px) rotate(${x * 0.15}deg)`;
+      el.style.translate = `${x * 0.8}px ${y * 0.8}px`;
     });
   });
 });

@@ -363,8 +363,8 @@
         <h1 class="project-title" id="pTitle">Título del proyecto</h1>
       </div>
       <div class="project-actions">
-        <button class="btn-edit-project" id="toggleEdit">✎ Editar proyecto</button>
-        <button class="btn-danger" id="deleteProject">✕ Eliminar proyecto</button>
+        <button class="btn-edit-project admin-only" id="toggleEdit" type="button">✎ Editar proyecto</button>
+        <button class="btn-danger admin-only" id="deleteProject" type="button">✕ Eliminar proyecto</button>
       </div>
     </div>
 
@@ -378,14 +378,14 @@
     </form>
 
     <!-- Barra de herramientas de medios -->
-    <div class="media-toolbar" id="mediaToolbar">
-      <button class="btn-add-media" id="openAddMedia">+ Agregar imagen o video</button>
+    <div class="media-toolbar" id="mediaToolbar" hidden>
+      <button class="btn-add-media admin-only" id="openAddMedia" type="button">+ Agregar imagen o video</button>
     </div>
 
     <!-- Galería de medios -->
     <div class="media-gallery" id="mediaGallery"></div>
     <p id="mediaEmpty" hidden style="color: rgba(77,14,19,.5); font-weight:300; margin-top:20px;">
-      Aún no hay imágenes en este proyecto. Agrega una desde el botón de arriba.
+      Este proyecto aún no tiene fotos ni videos.
     </p>
   </div>
 
@@ -396,31 +396,6 @@
     <a href="portafolio-fotografia.html" class="btn-ghost" style="display:inline-flex;">Volver al portafolio</a>
   </div>
 </main>
-
-<!-- Modal para agregar medios -->
-<div class="modal" id="addMediaModal" aria-hidden="true">
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal-panel" role="dialog" aria-modal="true">
-    <button class="modal-close" data-close aria-label="Cerrar" data-focus>✕</button>
-    <h3 class="modal-title">Agregar imagen o video</h3>
-    <form id="mediaForm" class="project-form">
-      <label>Tipo
-        <select id="mType">
-          <option value="image">Imagen</option>
-          <option value="video">Video</option>
-        </select>
-      </label>
-      <label>URL
-        <input type="url" id="mUrl" required placeholder="https://...">
-      </label>
-      <label>Título / descripción (opcional)
-        <input type="text" id="mCaption" placeholder="Descripción breve...">
-      </label>
-      <button type="submit" class="btn-ghost" data-focus>Agregar</button>
-    </form>
-    <p class="form-hint">Puedes usar URLs de YouTube, Vimeo, o imágenes directas.</p>
-  </div>
-</div>
 
 <script src="script.js"></script>
 </body>

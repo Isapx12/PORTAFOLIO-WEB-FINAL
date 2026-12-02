@@ -459,3 +459,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   section{ padding: 80px 6vw; }
   .cat-page, .project-page{ padding-top: 40px; }
 }
+
+/* ---------- Kay en el grid del portafolio ---------- */
+.cat-grid{ position:relative; }
